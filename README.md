@@ -1,5 +1,9 @@
 # Librixa
 
+<p align="center">
+  <img src="public/librixa-logo.png" alt="Librixa logo" width="180" />
+</p>
+
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Platform](https://img.shields.io/badge/platform-Windows-blue.svg)](#)
 [![Made with Tauri](https://img.shields.io/badge/built%20with-Tauri%20%2B%20React-24C8DB.svg)](https://tauri.app)

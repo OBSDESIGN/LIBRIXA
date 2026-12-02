@@ -1,0 +1,22 @@
+import {Document,Packer,Paragraph,TextRun,HeadingLevel,AlignmentType as A,Footer,Header,PageNumber,ImageRun,TableOfContents} from 'docx';import {saveAs} from 'file-saver';import {opt} from '../lib/themes';import {SIZES} from '../lib/layout';import {parse,split} from '../lib/rich';import {parseFig} from '../lib/fig';import {saveBlobNative} from '../lib/platform';
+const tw=mm=>Math.round(mm*56.693);
+export async function exportDocx(b){
+ const o=opt(b),[W,H]=SIZES[b.size],font=o.font.split(',')[0].replace(/"/g,''),al=o.align==='justify'?A.JUSTIFIED:A.LEFT,kids=[],S=b.fs*2;
+ const P=(t,z,x={},r={})=>new Paragraph({alignment:A.CENTER,...x,children:[new TextRun({text:t,font,size:Math.round(S*z),...r})]});
+ const R=(s,z=1,e={})=>parse(s).map(r=>new TextRun({text:r.t,font,size:Math.round(S*z),bold:r.b||e.bold,italics:r.i||e.italics}));
+ b.chapters.forEach((c,i)=>{const pb=i>0,T=c.text.split('\n'),k=c.kind;
+  if(k==='front'){kids.push(P(b.title,2.2,{pageBreakBefore:pb,spacing:{before:3600,after:300}},{bold:true}),...(b.subtitle?[P(b.subtitle,1.05,{spacing:{before:200}},{italics:true})]:[]),P(b.author,1.2));if(b.publisher)kids.push(P(b.publisher,1,{spacing:{before:2400}}));return}
+  if(k==='copy'||k==='dedica'){if(k==='copy'&&c.img){const u=Uint8Array.from(atob(c.img.split(',')[1]),s=>s.charCodeAt(0)),w=Math.round((c.imgW||25)*3.78);kids.push(new Paragraph({alignment:A.CENTER,pageBreakBefore:pb,spacing:{before:6000,after:200},children:[new ImageRun({data:u,type:c.img.startsWith('data:image/png')?'png':'jpg',transformation:{width:w,height:Math.round(w*(c.imgR||1))}})]}))}T.forEach((t,j)=>kids.push(P(t,k==='copy'?.85:1,{pageBreakBefore:pb&&j===0&&!(k==='copy'&&c.img),spacing:{before:j===0?(k==='copy'?(c.img?200:9000):3000):0,after:120}},{italics:k==='dedica'})));return}
+  if(k==='part'){kids.push(P(c.title,1.5,{pageBreakBefore:pb,spacing:{before:5000}},{bold:true}));return}
+  if(k==='toc'){kids.push(P(c.title,1.4,{pageBreakBefore:pb,spacing:{after:300}},{bold:true}),new TableOfContents('Indice',{hyperlink:true,headingStyleRange:'1-2'}));return}
+  if(k==='sub'){kids.push(new Paragraph({heading:HeadingLevel.HEADING_2,keepNext:true,spacing:{before:360,after:160},children:[new TextRun({text:c.title,font,bold:true,size:Math.round(S*1.25)})]}))}else kids.push(new Paragraph({heading:HeadingLevel.HEADING_1,pageBreakBefore:pb,alignment:o.center?A.CENTER:A.LEFT,spacing:{after:400},children:[new TextRun({text:c.title,font,bold:true,size:Math.round(S*1.4)})]}));
+  T.forEach(t=>{const fig=parseFig(t); if(fig){try{const u=Uint8Array.from(atob(fig.src.split(',')[1]),s=>s.charCodeAt(0)),w=Math.round(fig.w*3.78),h=Math.round(w*(fig.r||0.75));kids.push(new Paragraph({alignment:A.CENTER,spacing:{before:120,after: fig.cap?40:120},children:[new ImageRun({data:u,type:fig.src.startsWith('data:image/png')?'png':'jpg',transformation:{width:w,height:h}})]})); if(fig.cap)kids.push(new Paragraph({alignment:A.CENTER,spacing:{after:160},children:[new TextRun({text:fig.cap,font,size:Math.round(S*0.85),italics:true})]}));}catch{} return;}
+   const q=split(t),sp={line:Math.round(240*b.lh),after:Math.round(o.ps*20)};
+   if(q.type==='h2')kids.push(new Paragraph({keepNext:true,spacing:{before:240,after:120},children:R(q.body,1.15,{bold:true})}));
+   else if(q.type==='q')kids.push(new Paragraph({alignment:al,indent:{left:tw(8),right:tw(8)},spacing:sp,children:R(q.body,1,{italics:true})}));
+   else if(q.label)kids.push(new Paragraph({alignment:al,indent:{left:tw(6),hanging:tw(6)},spacing:sp,children:[new TextRun({text:q.label+'\t',font,size:S}),...R(q.body)]}));
+   else kids.push(new Paragraph({alignment:al,indent:{firstLine:tw(o.ind)},spacing:sp,children:R(q.body)}))})});
+ const doc=new Document({creator:b.author||'',title:b.title||'',description:b.description||'',subject:b.series||'',keywords:b.keywords||'',features:{updateFields:true},sections:[{headers:b.rh?{default:new Header({children:[new Paragraph({alignment:A.CENTER,children:[new TextRun({text:b.title,italics:true,size:17,font})]})]})}:undefined,properties:{page:{size:{width:tw(W),height:tw(H)},margin:{top:tw(b.mt),bottom:tw(b.mb),left:tw(b.mi),right:tw(b.mo)}}},footers:{default:new Footer({children:[new Paragraph({alignment:A.CENTER,children:[new TextRun({children:[PageNumber.CURRENT]})]})]})},children:kids}]});
+ const name=(b.title||'libro')+'.docx'; const blob=await Packer.toBlob(doc);
+ const r=await saveBlobNative(blob,name,[{name:'Word (DOCX)',extensions:['docx']}]);
+ if(!r.handled) saveAs(blob,name)}

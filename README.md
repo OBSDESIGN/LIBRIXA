@@ -1,61 +1,86 @@
 # Librixa
 
-Desktop book editor built with **Vite + React** and packaged with **Tauri** (Windows-focused workflow).
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![Platform](https://img.shields.io/badge/platform-Windows-blue.svg)](#)
+[![Made with Tauri](https://img.shields.io/badge/built%20with-Tauri%20%2B%20React-24C8DB.svg)](https://tauri.app)
 
-## Author
+**Librixa** is a desktop book editor (Vite + React, packaged with Tauri) for writing and exporting books to **DOCX**, **PDF**, and **EPUB3**. Designed for authors who want a focused, offline-friendly workflow.
 
-- **Omar Ben Sabyh** — [Instagram: @OMARAMMOR78](https://www.instagram.com/OMARAMMOR78/)
-- Contact: bensabyh.comune.roma@gmail.com
-- Project by **OBS DESIGN**
+> Project by **OBS DESIGN** — created by **Omar Ben Sabyh**.
+
+## Author & contact
+
+- **Omar Ben Sabyh** — Instagram: [@OMARAMMOR78](https://www.instagram.com/OMARAMMOR78/)
+- Email: bensabyh.comune.roma@gmail.com
 
 ## Screenshots
 
-### Workspace (canvas / editor area)
+### Workspace (canvas / editor)
 ![Librixa workspace](docs/screenshots/canvas-workbook.png)
 
 ### Dashboard
 ![Librixa dashboard](docs/screenshots/dashboard.png)
 
+## Download
+
+- **Releases (installers):** check the [GitHub Releases](https://github.com/OBSDESIGN/LIBRIXA/releases) page for downloadable builds (when published).
+- If no release is available yet, build from source (see below).
+
 ## Getting started (Windows)
 
+### Run from source (web dev)
 1. Install **Node.js** (LTS) from https://nodejs.org
-2. Run `INSTALLA.bat` (or `npm install`)
-3. Run `AVVIA_LIBRIXA.bat` / `npm run dev` for the web app, or use Tauri commands below for the desktop app
+2. In the project folder:
+   ```powershell
+   npm install
+   npm run dev
+   ```
+
+### Desktop app (Tauri)
+See [TAURI_WINDOWS.md](TAURI_WINDOWS.md) for full prerequisites (Rust, VS Build Tools, WebView2). Then:
+```powershell
+npm install
+npm run tauri:dev
+```
+
+Build a Windows installer:
+```powershell
+npm run tauri:build
+```
+Output is typically under `src-tauri/target/release/bundle/`.
 
 App data is stored locally (IndexedDB). Use **backup / restore (JSON)** from the home screen when needed.
 
-## Status
-
-This project is under active development. Before relying on a build, run install/build locally and verify on your machine.
-
 ## Features (overview)
 
-- UI inspired by a modern design system (palette, typography, tabs, pills, etc.)
-- Page preview (side-by-side spreads) and “full book” view (all spreads, including cover)
+- Page preview (side-by-side spreads) and full-book view
 - Inline editing on the preview (click text, Enter for new paragraph, Esc to close)
-- Sections list with drag & drop
-- Special pages: front matter, copyright, dedication (pre-filled options)
-- Multiple styles, fonts, hyphenation support
-- Export to **DOCX**, **PDF**, and **EPUB3** (with cover and TOC) for Kindle workflows (validate EPUB with EPUBCheck/Kindle Previewer before publishing)
-- Import from home: `.docx` (Heading 1 = chapter), `.epub`, `.txt`, `.md` (chapters, cover, metadata where possible)
-- Rich text shortcuts in content: `**bold**`, `*italic*`, `## subtitle`, `> quote`, `- list`, `1. numbered list`
-- Automatic table of contents page and running headers (where applicable)
-- Chapter opening styles in preview/PDF (e.g. “Giant number”, “Modern editorial”, “Elegant curtain”)
-- Chapters vs subchapters behavior (chapter starts on a new page when numbered; subchapter continues in flow)
-- DOCX import recognizes parts/chapters/subtitles, preface/copyright hints, bold/italic
-- Front cover styles and many dedication presets
-- Book templates from home (blank, novel, essay, manual, cookbook, poetry, dictionary, kids, memoir, travel diary, thesis, etc.)
+- Sections list with drag & drop; special pages (front matter, copyright, dedication)
+- Multiple styles, fonts, hyphenation; export to **DOCX**, **PDF**, **EPUB3** (validate EPUB before store uploads)
+- Import: `.docx` (Heading 1 = chapter), `.epub`, `.txt`, `.md`
+- Markdown-like shortcuts in content: `**bold**`, `*italic**`, `## subtitle`, `> quote`, `- list`, `1. numbered list`
+- Templates for different book types (novel, essay, manual, poetry, etc.)
 
-## Notes and limitations
+## Notes & limitations
 
-- No rich formatting toolbar beyond the supported shortcuts in some flows; no automatic print index in the same way as some DTP tools; no publisher logo editing; no bleed/hardcover tooling in-app.
-- PDF export uses standard PDF fonts (Times/Helvetica/Courier) in the current implementation; DOCX/EPUB reference fonts by name. Validate final EPUB before uploading to stores (e.g. KDP).
-- KDP margin guidelines in `src/lib/kdp.js` should be verified against current Amazon/KDP documentation.
+- PDF export uses standard PDF fonts in the current build; DOCX/EPUB reference fonts by name.
+- Always validate EPUB output (e.g. EPUBCheck / Kindle Previewer) before publishing to retailers.
+- KDP margin rules in `src/lib/kdp.js` should be verified against current Amazon KDP docs.
 
-## Tauri (desktop)
+## Contributing
 
-See [TAURI_WINDOWS.md](TAURI_WINDOWS.md) for prerequisites, `tauri:dev`, `tauri:build`, and configuration notes.
+Contributions, bug reports, and feature ideas are welcome!
+
+- Open an [issue](https://github.com/OBSDESIGN/LIBRIXA/issues) to report bugs or propose features.
+- For code changes: fork the repo, create a branch, run the app locally, then open a Pull Request with a clear description.
+
+Please keep changes focused and test basic flows (import, edit, export) when possible.
+
+## Community
+
+- Questions or feedback? Open a GitHub issue.
+- Follow updates via the repository **Releases** and commit history.
 
 ## License
 
-Add a license file (e.g. MIT) if you plan to publish this repository publicly under a specific license.
+This project is licensed under the **MIT License** — see [LICENSE](LICENSE).
